@@ -12,9 +12,9 @@ CORS(app, resources={
     }
 })
 
-app.config['MYSQL_HOST'] = 'localhost'
+app.config['MYSQL_HOST'] = 'sakura.proxy.rlwy.net'
 app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = 'ErLeoWeb_1318'
+app.config['MYSQL_PASSWORD'] = 'aLziaQcNULyZjzRtxCijIIRtaqxVmfyk'
 app.config['MYSQL_DB'] = 'VENTAS'
 
 db = ConexionDB(

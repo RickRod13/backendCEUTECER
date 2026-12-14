@@ -7,7 +7,7 @@ class ConexionDB:
         self.password = password
         self.db = db
         self.conexion = None
-        self.port=21596
+        self.port = 21596
 
     def conectar(self):
         if self.conexion is None or not self.conexion.open:
@@ -16,6 +16,7 @@ class ConexionDB:
                 user=self.user,
                 password=self.password,
                 db=self.db,
+                port=self.port,
                 cursorclass=pymysql.cursors.Cursor
             )
         return self.conexion

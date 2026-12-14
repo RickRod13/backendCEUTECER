@@ -1,11 +1,8 @@
 from flask import Flask, jsonify, request
 from conexion import ConexionDB  
 import hashlib
+import os
 from flask_cors import CORS
-
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port)
 
 app = Flask(__name__)
 CORS(app, resources={
@@ -36,8 +33,8 @@ def index():
 def listar_usuarios():
     try:
         cursor = db.obtener_cursor()
-        cursor.execute("SELECT idemp, usuario, clave, estado FROM usuario")
-        datos=cursor.fetchall()
+        cursor.execute("SELECT idemp, usuario, clave, estado FROM USUARIO")
+        datos = cursor.fetchall()
         usuarios = [{'idemp': row[0], 'usuario': row[1], 'clave': row[2], 'estado': row[3]} for row in datos]
         cursor.close()
         return jsonify({
@@ -63,7 +60,7 @@ def listar_usuario_por_id(id):
 def leer_usuario_bd_by_id(id):
     try:
         cursor = db.obtener_cursor()
-        cursor.execute("SELECT idemp, usuario, clave, estado FROM usuario WHERE idemp = %s", (id,))
+        cursor.execute("SELECT idemp, usuario, clave, estado FROM USUARIO WHERE idemp = %s", (id,))
         datos = cursor.fetchone()
         if datos != None:
             usuario = {'idemp': datos[0], 'usuario': datos[1], 'clave': datos[2], 'estado': datos[3]}
@@ -75,15 +72,15 @@ def leer_usuario_bd_by_id(id):
     
 @app.route('/usuarios', methods=['POST'])
 def registrar_usuario():
-    if (request.json['idemp'] and request.json['usuario'] and request.json['clave'] and request.json['estado'] ):
+    if (request.json['idemp'] and request.json['usuario'] and request.json['clave'] and request.json['estado']):
         try:
             usuario = leer_usuario_bd_by_id(request.json['idemp'])
             if usuario != None:
                 return jsonify({'mensaje': "Código ya existe, no se puede duplicar.", 'exito': False})
             else:
                 cursor = db.obtener_cursor()
-                sql = """INSERT INTO usuario (idemp, usuario, clave, estado) 
-                VALUES ('{0}', '{1}', '{2}', '{3}')""".format(request.json['idemp'], request.json['usuario'],hashlib.sha256(request.json['clave'].encode('utf-8')).hexdigest(), request.json['estado'])
+                sql = """INSERT INTO USUARIO (idemp, usuario, clave, estado) 
+                VALUES ('{0}', '{1}', '{2}', '{3}')""".format(request.json['idemp'], request.json['usuario'], hashlib.sha256(request.json['clave'].encode('utf-8')).hexdigest(), request.json['estado'])
                 cursor.execute(sql)
                 db.conexion.commit()  # Confirma la acción de inserción.
                 return jsonify({'mensaje': "Usuario registrado.", 'exito': True})
@@ -101,7 +98,7 @@ def actualizar_usuario(id):
             usuario = leer_usuario_bd_by_id(id)
             if usuario != None:
                 cursor = db.obtener_cursor()
-                sql = """UPDATE usuario SET usuario = '{0}', clave = '{1}' , estado = '{2}' 
+                sql = """UPDATE USUARIO SET usuario = '{0}', clave = '{1}' , estado = '{2}' 
                 WHERE idemp = '{3}'""".format(request.json['usuario'], hashlib.sha256(request.json['clave'].encode('utf-8')).hexdigest(), request.json['estado'], id)
                 cursor.execute(sql)
                 db.conexion.commit()  # Confirma la acción de actualización.
@@ -120,7 +117,7 @@ def eliminar_usuario(id):
         usuario = leer_usuario_bd_by_id(id)
         if usuario != None:
             cursor = db.obtener_cursor()
-            sql = "DELETE FROM usuario WHERE idemp = '{0}'".format(id)
+            sql = "DELETE FROM USUARIO WHERE idemp = '{0}'".format(id)
             cursor.execute(sql)
             db.conexion.commit()  # Confirma la acción de eliminación.
             return jsonify({'mensaje': "Usuario eliminado.", 'exito': True})
@@ -135,7 +132,7 @@ def autenticar_usuario():
     if (request.json['usuario'] and request.json['password']):
         try:
             cursor = db.obtener_cursor()
-            sql = "SELECT  idemp, usuario, clave FROM usuario WHERE usuario = '{0}'".format(request.json['usuario'])
+            sql = "SELECT idemp, usuario, clave FROM USUARIO WHERE usuario = '{0}'".format(request.json['usuario'])
             cursor.execute(sql)
             datos = cursor.fetchone()
             if datos is None:
@@ -158,3 +155,8 @@ def autenticar_usuario():
             return jsonify({'mensaje': ex, 'exito': False})
     else:
         return jsonify({'mensaje': "Parámetros inválidos...", 'exito': False})
+
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port)
